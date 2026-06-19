@@ -1,60 +1,40 @@
-from traffic import TrafficLight
-
+import tkinter as tk
+from .TrafficLight import TrafficLight
 
 class TrafficLightSystem:
+    def __init__(self, canvas: tk.Canvas, road_system=None):
+        self.canvas = canvas
+        self.road_system = road_system
+        self.lights = {}
+        self.phase_index = 0
+        self.phases = [
+            {"eastbound": "green", "southbound": "red"},
+            {"eastbound": "yellow", "southbound": "red"},
+            {"eastbound": "red", "southbound": "green"},
+            {"eastbound": "red", "southbound": "yellow"}
+        ]
 
-    def __init__(self, mbFeu :TrafficLight, mtFeu : TrafficLight, llFeu : TrafficLight, lrFeu: TrafficLight):
-        print("Initialisation du système de feux de circulation")
-        self.initializeTrafficLights()
-        self.launchTrafficLightSystem()
-        self.drawTrafficLights()
-    
+        self._initialize_intersection_lights()
+        self._apply_phase()
 
-    def drawTrafficLights(self):
-        print("Affichage des feux de circulation")
-        self.mbFeu.drawLight()
-        self.mtFeu.drawLight()
-        self.llFeu.drawLight()
-        self.lrFeu.drawLight()
+    def _initialize_intersection_lights(self):
+        self.lights["eastbound"] = TrafficLight(self.canvas, x=320, y=190)
+        self.lights["southbound"] = TrafficLight(self.canvas, x=460, y=220)
 
-    
-    def initializeTrafficLights(self):
-        print("Initialisation des feux de circulation")
-        self.mbFeu.authorizeLight()
-        self.mtFeu.authorizeLight()
-        self.llFeu.stopLight()
-        self.lrFeu.stopLight()
+    def _apply_phase(self):
+        phase = self.phases[self.phase_index]
+        for direction, color in phase.items():
+            self.lights[direction].set_color(color)
 
-    def authorizeLateralTraffic(self):
-        print("Autorisation du trafic latéral")
-        self.mbFeu.stopLight()
-        self.mtFeu.stopLight()
-        self.llFeu.authorizeLight()
-        self.lrFeu.authorizeLight()
-    
-    def authorizeMainTraffic(self):
-        print("Autorisation du trafic principal")
-        self.mbFeu.authorizeLight()
-        self.mtFeu.authorizeLight()
-        self.llFeu.stopLight()
-        self.lrFeu.stopLight()
-    
-    def cautionMainTraffic(self):
-        print("Mise en garde du trafic principal")
-        self.mbFeu.cautionLight()
-        self.mtFeu.cautionLight()
-        self.llFeu.stopLight()
-        self.lrFeu.stopLight()
-    
-    def cautionLateralTraffic(self):
-        print("Mise en garde du trafic latéral")
-        self.mbFeu.stopLight()
-        self.mtFeu.stopLight()
-        self.llFeu.cautionLight()
-        self.lrFeu.cautionLight()
-    
+        if self.road_system is not None:
+            self.road_system.update_light_color(phase["eastbound"])
 
-    def launchTrafficLightSystem(self):
-        print("Lancement du système de feux de circulation")
-        # un algo pour swifter entre les feux de circulation, mais pour l'instant on va juste afficher un message
+    def update_lights(self):
+        self.phase_index = (self.phase_index + 1) % len(self.phases)
+        self._apply_phase()
+
+    def get_light_status(self, direction: str) -> str:
+        if direction in self.lights:
+            return self.lights[direction].get_color()
+        return "green"
         
